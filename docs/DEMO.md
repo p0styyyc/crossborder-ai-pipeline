@@ -16,6 +16,7 @@ python run_demo.py
 | 6. Ingestion | Real Amazon export formats normalized | "Drop Seller Central exports in data/real/, pipeline unchanged" |
 | 7. LLM copy | Model writes copy from the fact card only | "Output rejected if the model invents a spec" |
 | 8. LLM insight | Model interprets the ops report | "Set LLM_API_KEY for live calls; mock is labelled" |
+| 9. RAG Q&A | SOP knowledge base answers with citations, refuses off-topic questions | "No evidence, no answer — hit@3 measured at 1.0 on the eval set" |
 
 Docker: `docker build -t crossborder-ai-pipeline . && docker run --rm crossborder-ai-pipeline`
 (build + demo verified in CI on every push).

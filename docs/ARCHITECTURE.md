@@ -8,6 +8,7 @@
 | Decision | Screening scores, advertising action rules, keyword candidates | `scoring.py`, `acos.py`, `keywords.py` |
 | Production | Listing flat-file generation with platform limits enforced; image QC gate | `listing.py`, `image_qc.py` |
 | Review | Merged sales+ads operations report with next-step plan | `report.py` |
+| Knowledge | RAG Q&A over store SOPs/policy docs: chunk → retrieve → cited answer or refusal | `rag.py` |
 | Interface | MCP tools (FastMCP) so any MCP client/agent can drive the pipeline | `mcp_server.py` |
 
 ## Key decisions
@@ -27,6 +28,9 @@ The main-image gate measures corner pixels and requires exactly (255, 255, 255).
 ### Screening is ranking, not prediction
 `scoring.py` weights five signals (margin 30, demand 20, competition 20, review moat 15, trend 15). The output is a shortlist with verdicts, not a bestseller forecast. Weights are explicit constants so they can be backtested and recalibrated against realized sales — an uncalibrated score is a hypothesis, and the docs say so.
 
+### RAG: retrieval with a refusal gate
+`rag.py` chunks SOP/policy docs (90-word chunks, 25-word overlap), indexes them with TF-IDF (pure stdlib, deterministic in CI; Chinese indexed as character bigrams), and answers only from retrieved chunks with citations attached. Below the confidence threshold it refuses instead of generating — the same never-invent-facts rule as the listing stage, applied to knowledge. A labelled eval set (`data/knowledge_base/eval_qa.json`) measures hit@3 = 1.0, so retrieval quality is a number that can regress visibly. Swapping TF-IDF for embeddings later changes the index class, not the `search`/`answer` interface or the MCP tools.
+
 ## Failure modes this design defends against
 
 1. **Invented product facts** → fact-card constraint + blank-stays-blank test.
@@ -34,3 +38,5 @@ The main-image gate measures corner pixels and requires exactly (255, 255, 255).
 3. **"Verified" without measuring** → pixel-level measurement, threshold equals spec, regression test.
 4. **Runaway ad automation** → recommendation-only outputs, human approval gate.
 5. **Overconfident screening** → ranking framing, documented weights, calibration roadmap.
+6. **RAG hallucination** → citation-required answers, confidence-threshold refusal, hit@k eval set.
+7. **Tools silently unregistered** → `mcp.run()` kept at file end; a test asserts all 12 tools list (an earlier layout put the blocking `run()` call mid-file, hiding 4 tools).

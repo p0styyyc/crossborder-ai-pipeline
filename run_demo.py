@@ -5,7 +5,7 @@ keyword optimization -> ops report, and writes outputs to output/.
 """
 import json, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
-import scoring, acos, listing, keywords, ingest, llm_copy, report as report_mod
+import scoring, acos, listing, keywords, ingest, llm_copy, rag, report as report_mod
 
 BASE = os.path.dirname(__file__)
 D = lambda p: os.path.join(BASE, "data", p)
@@ -55,3 +55,11 @@ print(f"  title ({len(copy_out['title'])}/75): {copy_out['title']}")
 print(f"  source: {copy_out['source']}")
 print("\n== 8. LLM report interpretation ==")
 print(" ", llm_copy.interpret_report(md)[:220])
+
+print("\n== 9. RAG knowledge base (store SOPs, cited answers) ==")
+kb = rag.KnowledgeBase(D("knowledge_base"))
+for q in ["主图背景 249 可以吗？", "ACOS 多高应该暂停？", "量子计算机的退相干时间是多少"]:
+    r = rag.answer(kb, q)
+    cite = r["citations"][0]["source"] if r["citations"] else "refused (no evidence)"
+    print(f"  Q: {q}\n     -> [{cite}] {r['answer'][:90]}...")
+print("  retrieval eval:", rag.evaluate(kb, D("knowledge_base/eval_qa.json")))

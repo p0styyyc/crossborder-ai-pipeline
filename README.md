@@ -15,7 +15,8 @@ AI 生成图    ──► ③ 主图质检 image_qc.py     四角像素实测 =2
 销售+广告    ──► ⑥ 运营报告 report.py       合并分析 → 带行动项的运营报告与下一步方案
 真实导出报表 ──► ⑦ 数据接入 ingest.py       卖家后台原始报表（货币/千分位/%）归一化，下游不变
 事实卡+报告  ──► ⑧ LLM 模块 llm_copy.py     按事实卡生成文案、解读报告；编造规格直接拒绝
-                     └─ 全部能力经 mcp_server.py 以 MCP 工具形式对外提供（10 个工具）
+店铺 SOP/政策 ──► ⑨ RAG 知识库 rag.py        切分→TF-IDF 检索→带引用回答；无证据时拒绝回答
+                     └─ 全部能力经 mcp_server.py 以 MCP 工具形式对外提供（12 个工具）
 ```
 
 ## Design principles
@@ -38,8 +39,8 @@ demo run are verified in CI on every push.
 ```bash
 pip install -r requirements.txt
 python run_demo.py          # full chain on sample data, writes output/
-python -m pytest tests/ -q  # 14 tests
-python src/mcp_server.py    # serve the 10 tools over MCP (FastMCP)
+python -m pytest tests/ -q  # 20 tests
+python src/mcp_server.py    # serve the 12 tools over MCP (FastMCP)
 ```
 
 Docker:
@@ -64,13 +65,15 @@ docker run --rm crossborder-ai-pipeline pytest -q  # runs the tests
 | `ingest_amazon_sales` | raw Business Report by-SKU export | normalized sales CSV |
 | `generate_copy` | fact-card JSON | LLM listing copy, validated — invented specs are rejected |
 | `interpret_report` | operations report Markdown | LLM interpretation: top findings + next action |
+| `rag_search` | question + docs dir | ranked SOP/policy chunks with retrieval scores |
+| `rag_answer` | question + docs dir | cited answer from the knowledge base; refuses without evidence |
 
 ## Repository layout
 
 ```
-src/            business logic (scoring, listing, image_qc, acos, keywords, report, ingest, llm_copy) + MCP server
+src/            business logic (scoring, listing, image_qc, acos, keywords, report, ingest, llm_copy, rag) + MCP server
 data/           SAMPLE data for demo/tests (clearly not real store data)
-tests/          14 pytest tests, incl. regression tests for real failure modes
+tests/          20 pytest tests, incl. regression tests for real failure modes
 docs/           architecture + integration map
 run_demo.py     end-to-end demo
 Dockerfile      containerized demo/tests
@@ -81,7 +84,7 @@ Dockerfile      containerized demo/tests
 - Live data connectors: Amazon SP-API (own-store sales/ads, seller-authorized), 1688 sourcing data
 - Image generation adapter (ComfyUI via its HTTP API) feeding the `image_qc` gate, with human fidelity review
 - Scoring-weight calibration loop: backtest screening scores against realized sales
-- RAG knowledge base over store SOPs and platform policy docs for operations Q&A
+- Embedding/vector-DB backend behind the existing RAG retrieval interface (TF-IDF today, interface unchanged)
 
 ## License
 

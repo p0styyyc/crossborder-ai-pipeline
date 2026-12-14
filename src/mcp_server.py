@@ -12,7 +12,7 @@ Tools:
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 from fastmcp import FastMCP
-import scoring, acos, listing, keywords, image_qc, report as report_mod
+import scoring, acos, listing, keywords, image_qc, ingest, llm_copy, rag, report as report_mod
 
 mcp = FastMCP("crossborder-ai-pipeline")
 
@@ -62,11 +62,6 @@ def check_main_image(image_path: str) -> dict:
     return {"pass": r["pass"], "square": r["square"], "pure_white": r["pure_white"],
             "corners": {k: list(v) for k, v in r["corners"].items()}}
 
-if __name__ == "__main__":
-    mcp.run()
-
-import ingest, llm_copy
-
 @mcp.tool()
 def ingest_amazon_ads(raw_csv: str, out_csv: str = "output/ads_normalized.csv") -> dict:
     """Normalize a real Sponsored Products search-term export into pipeline schema."""
@@ -92,3 +87,28 @@ def generate_copy(fact_card_path: str) -> dict:
 def interpret_report(report_markdown: str) -> str:
     """LLM-interpret an ops report: top findings + single most important next action."""
     return llm_copy.interpret_report(report_markdown)
+
+_KB_CACHE = {}
+
+def _kb(docs_dir: str):
+    if docs_dir not in _KB_CACHE:
+        _KB_CACHE[docs_dir] = rag.KnowledgeBase(docs_dir)
+    return _KB_CACHE[docs_dir]
+
+@mcp.tool()
+def rag_search(question: str, docs_dir: str = "data/knowledge_base", k: int = 3) -> list[dict]:
+    """Search the store SOP/policy knowledge base; returns ranked chunks with scores."""
+    return [{k_: h[k_] for k_ in ("source", "chunk_id", "score", "text")}
+            for h in _kb(docs_dir).search(question, k=k)]
+
+@mcp.tool()
+def rag_answer(question: str, docs_dir: str = "data/knowledge_base") -> dict:
+    """Answer from the knowledge base with citations; refuses when evidence is weak."""
+    r = rag.answer(_kb(docs_dir), question)
+    return {"answer": r["answer"], "citations": r["citations"], "source": r["source"]}
+
+if __name__ == "__main__":
+    # Keep this at the very end: mcp.run() blocks, so any tool defined after
+    # it would never register. (Regression: ingest/LLM tools once sat below
+    # this block and were unreachable when the server was run directly.)
+    mcp.run()
