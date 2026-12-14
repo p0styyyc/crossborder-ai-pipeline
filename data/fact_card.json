@@ -1,0 +1,17 @@
+{
+  "sku_prefix": "SEQ",
+  "title": "Women's Sequin Top, Short Sleeve Scoop Neck Sparkly Party Blouse",
+  "highlights": "Relaxed fit with soft lining, Christmas party, New Year's Eve, birthday night out, concert, 8 colours, sizes S-XXL",
+  "backend_terms": "sparkly blouse glitter top party outfit evening wear sequin shirt womens club top festive top",
+  "price_gbp": 19.99,
+  "colours": [
+    {"code": "EME", "name": "Emerald"}, {"code": "PUR", "name": "Purple"},
+    {"code": "WIN", "name": "Wine Red"}, {"code": "SIL", "name": "Silver"},
+    {"code": "PIN", "name": "Dusty Pink"}, {"code": "NAV", "name": "Navy"},
+    {"code": "BLK", "name": "Black"}, {"code": "SKY", "name": "Sky Blue"}
+  ],
+  "sizes": [
+    {"code": "S", "name": "S"}, {"code": "M", "name": "M"}, {"code": "L", "name": "L"},
+    {"code": "XL", "name": "XL"}, {"code": "XXL", "name": "XXL"}
+  ]
+}

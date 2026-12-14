@@ -1,0 +1,75 @@
+# CrossBorder AI Pipeline
+
+An end-to-end AI operations pipeline for cross-border e-commerce (Amazon UK focus): product screening → listing production → advertising analysis → keyword optimization → store operations reporting. Every stage is exposed as an MCP tool, so any MCP-compatible AI client (Claude, Cursor, agent frameworks) can drive the whole workflow.
+
+> **Honest scope note.** The business logic in `src/` (scoring, ACOS rules, listing limits, keyword packing, image QC, reporting) is original code written for this project. Mature open-source components are integrated, not reinvented — see [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) for exactly what is integrated, how, and under which license. The bundled `data/` files are **sample data** for demonstration and tests, not real store data. The listing-production stage was validated on a real product (8 colours × 5 sizes = 40 SKUs); the screening/advertising stages run on sample data pending live store authorization via Amazon SP-API.
+
+## Pipeline
+
+```
+候选产品数据 ──► ① 选品筛选 scoring.py      毛利/需求/竞争/评价墙/趋势五维打分 → PURSUE/WATCH/PASS
+产品事实卡   ──► ② 上架表生成 listing.py    标题≤75字符 / Highlights≤125 / 后端词≤249字节，代码强制校验
+AI 生成图    ──► ③ 主图质检 image_qc.py     四角像素实测 =255 纯白 + 方形，近白(247–254)直接拒
+广告报表     ──► ④ 广告分析 acos.py         ACOS/CTR/CVR → SCALE/PAUSE/REWRITE/HOLD 行动建议
+搜索词报表   ──► ⑤ 关键词优化 keywords.py   后端词候选(249字节打包) + 否定词候选，人工确认后生效
+销售+广告    ──► ⑥ 运营报告 report.py       合并分析 → 带行动项的运营报告与下一步方案
+                     └─ 全部能力经 mcp_server.py 以 MCP 工具形式对外提供
+```
+
+## Design principles
+
+1. **Facts are never invented.** Product specs come from a single "fact card"; unknown fields stay blank in generated listings instead of being filled by a model.
+2. **Check thresholds equal the spec.** The image QC gate requires exactly RGB 255 — a 249 "near-white" image fails. Loose thresholds turn a gate into a rubber stamp.
+3. **Automation proposes, humans dispose.** Advertising and keyword changes are generated as recommendations with reasons; budget-affecting actions require human approval before execution.
+4. **Screening ranks, it does not prophesy.** Product scoring narrows 100 candidates to a shortlist; it does not claim to predict bestsellers. Weights are documented and meant to be calibrated against real sales outcomes.
+5. **Integrate, don't reinvent.** MCP transport, image generation, browser automation and platform APIs come from mature open-source projects (see INTEGRATIONS.md); this repo owns the business logic and the glue.
+
+## Quick start
+
+```bash
+pip install -r requirements.txt
+python run_demo.py          # full chain on sample data, writes output/
+python -m pytest tests/ -q  # 9 tests
+python src/mcp_server.py    # serve the 6 tools over MCP (FastMCP)
+```
+
+Docker:
+
+```bash
+docker build -t crossborder-ai-pipeline .
+docker run --rm crossborder-ai-pipeline            # runs the demo
+docker run --rm crossborder-ai-pipeline pytest -q  # runs the tests
+```
+
+## MCP tools
+
+| Tool | Input | Output |
+|---|---|---|
+| `screen_products` | candidates CSV | ranked products with score / margin / verdict |
+| `generate_listing` | fact-card JSON | flat-file CSV path + SKU row count (limits enforced) |
+| `check_main_image` | image path | pass/fail + measured corner pixels |
+| `analyze_ads` | ad report CSV | per-keyword ACOS/CTR/CVR + SCALE/PAUSE/REWRITE calls |
+| `optimize_keywords` | search-term CSV + current copy | backend-term candidates + negative-keyword candidates |
+| `ops_report` | sales CSV + ad CSV | Markdown operations report with action plan |
+
+## Repository layout
+
+```
+src/            business logic (scoring, listing, image_qc, acos, keywords, report) + MCP server
+data/           SAMPLE data for demo/tests (clearly not real store data)
+tests/          9 pytest tests, incl. regression tests for real failure modes
+docs/           architecture + integration map
+run_demo.py     end-to-end demo
+Dockerfile      containerized demo/tests
+```
+
+## Roadmap
+
+- Live data connectors: Amazon SP-API (own-store sales/ads, seller-authorized), 1688 sourcing data
+- Image generation adapter (ComfyUI via its HTTP API) feeding the `image_qc` gate, with human fidelity review
+- Scoring-weight calibration loop: backtest screening scores against realized sales
+- RAG knowledge base over store SOPs and platform policy docs for operations Q&A
+
+## License
+
+MIT — see [LICENSE](LICENSE). Integrated components keep their own licenses; see [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).

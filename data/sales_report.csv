@@ -1,0 +1,7 @@
+sku,units,revenue_gbp,refunds,refund_rate_pct,sessions,conversion_pct
+SEQ-EME-M,142,2838.58,6,4.2,1980,7.2
+SEQ-PUR-M,118,2358.82,5,4.2,1640,7.2
+SEQ-WIN-L,86,1719.14,4,4.7,1210,7.1
+SEQ-SIL-M,64,1279.36,3,4.7,890,7.2
+SEQ-PIN-S,41,819.59,2,4.9,610,6.7
+SEQ-BLK-M,38,759.62,3,7.9,540,7.0

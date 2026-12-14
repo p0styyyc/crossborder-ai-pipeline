@@ -1,0 +1,47 @@
+== 1. Product screening (sample candidates) ==
+   88.7  PURSUE  margin  76.3%  Sequin party top
+   82.1  PURSUE  margin  77.4%  Portable neck fan
+   79.6  PURSUE  margin  76.2%  Mini humidifier
+   77.6  PURSUE  margin  80.8%  Velvet cushion cover
+   75.2  PURSUE  margin  79.5%  Silicone kitchen mat
+   73.6  PURSUE  margin  81.5%  Resistance bands set
+   59.4  WATCH   margin  79.3%  LED strip lights 5m
+   51.5  WATCH   margin  84.0%  Wireless earbuds case
+
+== 2. Listing flat-file generation ==
+  40 SKU rows -> output/listing_flatfile.csv (limits enforced, unknown specs blank)
+
+== 3. Advertising analysis ==
+  SCALE    ACOS  25.3%  CTR  1.8%  CVR 11.8%  sequin top women
+  HOLD     ACOS  32.2%  CTR  1.9%  CVR 10.1%  sparkly top party
+  HOLD     ACOS  41.6%  CTR 1.47%  CVR  7.5%  glitter blouse
+  SCALE    ACOS  24.4%  CTR 2.03%  CVR 11.7%  christmas party top
+  HOLD     ACOS  65.8%  CTR 1.12%  CVR  5.3%  sequin shirt
+  HOLD     ACOS  56.0%  CTR 1.02%  CVR  6.1%  party top women
+  SCALE    ACOS  23.0%  CTR 2.14%  CVR 11.7%  new years eve top
+  PAUSE    ACOS 102.4%  CTR  0.9%  CVR  3.4%  cheap sequin top
+  {'spend': 1872.6, 'sales': 5877.06, 'orders': 294, 'acos': 31.9}
+
+== 4. Keyword optimization (recommendations, human approves) ==
+  backend-term candidates: [{'search_term': 'sequin top women', 'missing_words': ['women'], 'orders': 96}, {'search_term': 'sequin dress', 'missing_words': ['dress'], 'orders': 2}]
+  negative candidates: [{'search_term': 'cheap disco shirt', 'spend_gbp': 42.6, 'clicks': 96, 'action': 'NEGATIVE_CANDIDATE'}, {'search_term': 'halloween costume top', 'spend_gbp': 35.2, 'clicks': 88, 'action': 'NEGATIVE_CANDIDATE'}]
+
+== 5. Store operations report ==
+# Store Operations Report
+
+- Units sold: **489**, revenue **£9,775.11**
+- Ad spend £1,872.60 -> ad sales £5,877.06, blended ACOS **31.9%**
+- Top SKU: **SEQ-EME-M** (£2,838.58)
+- Highest refund rate: **SEQ-BLK-M** (7.9%) — check sizing/fit content
+
+## Advertising actions
+
+- **SCALE** (raise budget): sequin top women, christmas party top, new years eve top
+- **PAUSE** (stop waste): cheap sequin top
+- **REWRITE** (listing relevance): none
+
+## Next steps
+
+1. Shift paused keywords' budget to SCALE terms; recheck ACOS in 7 days.
+2. Add fit/size guidance for the highest-refund SKU; monitor refund rate.
+3. Expand the top SKU's colour range in the next replenishment.
