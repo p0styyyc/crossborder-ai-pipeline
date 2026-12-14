@@ -39,7 +39,7 @@ AI 生成图    ──► ③ 主图质检 image_qc.py     四角像素实测 =2
 真实导出报表 ──► ⑦ 数据接入 ingest.py       卖家后台原始报表（货币/千分位/%）归一化，下游不变
 事实卡+报告  ──► ⑧ LLM 模块 llm_copy.py     按事实卡生成文案、解读报告；编造规格直接拒绝
 店铺 SOP/政策 ──► ⑨ RAG 知识库 rag.py        切分→TF-IDF 检索→带引用回答；无证据时拒绝回答
-                     └─ 全部能力经 mcp_server.py 以 MCP 工具形式对外提供（12 个工具）
+                     └─ 全部能力经 mcp_server.py 以 MCP 工具形式对外提供（13 个工具，含 Agent 编排入口 run_agent）
 ```
 
 ## Design principles
@@ -62,8 +62,8 @@ demo run are verified in CI on every push.
 ```bash
 pip install -r requirements.txt
 python run_demo.py          # full chain on sample data, writes output/
-python -m pytest tests/ -q  # 20 tests
-python src/mcp_server.py    # serve the 12 tools over MCP (FastMCP)
+python -m pytest tests/ -q  # 24 tests
+python src/mcp_server.py    # serve the 13 tools over MCP (FastMCP)
 ```
 
 Docker:
@@ -90,13 +90,14 @@ docker run --rm crossborder-ai-pipeline pytest -q  # runs the tests
 | `interpret_report` | operations report Markdown | LLM interpretation: top findings + next action |
 | `rag_search` | question + docs dir | ranked SOP/policy chunks with retrieval scores |
 | `rag_answer` | question + docs dir | cited answer from the knowledge base; refuses without evidence |
+| `run_agent` | natural-language request | orchestrated run: intent → role-agent plan → tools → validation + trace |
 
 ## Repository layout
 
 ```
-src/            business logic (scoring, listing, image_qc, acos, keywords, report, ingest, llm_copy, rag) + MCP server
+src/            business logic (scoring, listing, image_qc, acos, keywords, report, ingest, llm_copy, rag) + agent orchestration (agent.py) + MCP server
 data/           SAMPLE data for demo/tests (clearly not real store data)
-tests/          20 pytest tests, incl. regression tests for real failure modes
+tests/          24 pytest tests, incl. regression tests for real failure modes
 docs/           architecture + integration map
 run_demo.py     end-to-end demo
 Dockerfile      containerized demo/tests

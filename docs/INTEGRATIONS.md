@@ -6,7 +6,7 @@ Star counts verified via the GitHub API on 2026-12-14. This project integrates m
 
 | Component | Stars | License | Role here | Integration mode |
 |---|---|---|---|---|
-| [PrefectHQ/fastmcp](https://github.com/PrefectHQ/fastmcp) | 28,979 | Apache-2.0 | MCP server framework exposing the 6 pipeline tools | Python dependency (`requirements.txt`) |
+| [PrefectHQ/fastmcp](https://github.com/PrefectHQ/fastmcp) | 28,979 | Apache-2.0 | MCP server framework exposing the 13 pipeline/agent tools | Python dependency (`requirements.txt`) |
 | [python-pillow/Pillow](https://github.com/python-pillow/Pillow) | — | HPND | Pixel measurement in the image QC gate | Python dependency |
 
 ## Integration targets (roadmap, adapter interfaces planned)

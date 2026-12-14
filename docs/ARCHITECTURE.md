@@ -10,6 +10,7 @@
 | Review | Merged sales+ads operations report with next-step plan | `report.py` |
 | Knowledge | RAG Q&A over store SOPs/policy docs: chunk → retrieve → cited answer or refusal | `rag.py` |
 | Interface | MCP tools (FastMCP) so any MCP client/agent can drive the pipeline | `mcp_server.py` |
+| Orchestration | Intent detection → role-agent planning → tool execution → validation gates → traced response; unknown intents refuse, spend actions flagged for human confirmation | `agent.py` |
 
 ## Key decisions
 
@@ -39,4 +40,4 @@ The main-image gate measures corner pixels and requires exactly (255, 255, 255).
 4. **Runaway ad automation** → recommendation-only outputs, human approval gate.
 5. **Overconfident screening** → ranking framing, documented weights, calibration roadmap.
 6. **RAG hallucination** → citation-required answers, confidence-threshold refusal, hit@k eval set.
-7. **Tools silently unregistered** → `mcp.run()` kept at file end; a test asserts all 12 tools list (an earlier layout put the blocking `run()` call mid-file, hiding 4 tools).
+7. **Tools silently unregistered** → `mcp.run()` kept at file end; a test asserts all 13 tools list (an earlier layout put the blocking `run()` call mid-file, hiding 4 tools).
