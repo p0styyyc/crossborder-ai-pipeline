@@ -2,7 +2,7 @@
 
 An end-to-end AI operations pipeline for cross-border e-commerce (Amazon UK focus): product screening → listing production → advertising analysis → keyword optimization → store operations reporting. Every stage is exposed as an MCP tool, so any MCP-compatible AI client (Claude, Cursor, agent frameworks) can drive the whole workflow.
 
-> **Honest scope note.** The business logic in `src/` (scoring, ACOS rules, listing limits, keyword packing, image QC, reporting) is original code written for this project. Mature open-source components are integrated, not reinvented — see [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) for exactly what is integrated, how, and under which license. The bundled `data/` files are **sample data** for demonstration and tests, not real store data. The listing-production stage was validated on a real product (8 colours × 5 sizes = 40 SKUs); the screening/advertising stages run on sample data pending live store authorization via Amazon SP-API.
+> **Honest scope note.** The business logic in `src/` (scoring, ACOS rules, listing limits, keyword packing, image QC, reporting) is original code written for this project. Mature open-source components are integrated, not reinvented — see [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) for exactly what is integrated, how, and under which license. The bundled `data/` files are **sample data** for demonstration and tests, not real store data. The listing-production stage was validated on a real product (8 colours × 5 sizes = 40 SKUs); the screening/advertising stages run on sample data; ingestion adapters for the two downloadable Seller Central / Ads console exports are implemented and verified against format-faithful samples (drop real exports in `data/real/`), with SP-API automation as the next step.
 
 ## Pipeline
 
@@ -13,7 +13,9 @@ AI 生成图    ──► ③ 主图质检 image_qc.py     四角像素实测 =2
 广告报表     ──► ④ 广告分析 acos.py         ACOS/CTR/CVR → SCALE/PAUSE/REWRITE/HOLD 行动建议
 搜索词报表   ──► ⑤ 关键词优化 keywords.py   后端词候选(249字节打包) + 否定词候选，人工确认后生效
 销售+广告    ──► ⑥ 运营报告 report.py       合并分析 → 带行动项的运营报告与下一步方案
-                     └─ 全部能力经 mcp_server.py 以 MCP 工具形式对外提供
+真实导出报表 ──► ⑦ 数据接入 ingest.py       卖家后台原始报表（货币/千分位/%）归一化，下游不变
+事实卡+报告  ──► ⑧ LLM 模块 llm_copy.py     按事实卡生成文案、解读报告；编造规格直接拒绝
+                     └─ 全部能力经 mcp_server.py 以 MCP 工具形式对外提供（10 个工具）
 ```
 
 ## Design principles
@@ -36,8 +38,8 @@ demo run are verified in CI on every push.
 ```bash
 pip install -r requirements.txt
 python run_demo.py          # full chain on sample data, writes output/
-python -m pytest tests/ -q  # 9 tests
-python src/mcp_server.py    # serve the 6 tools over MCP (FastMCP)
+python -m pytest tests/ -q  # 14 tests
+python src/mcp_server.py    # serve the 10 tools over MCP (FastMCP)
 ```
 
 Docker:
@@ -58,13 +60,17 @@ docker run --rm crossborder-ai-pipeline pytest -q  # runs the tests
 | `analyze_ads` | ad report CSV | per-keyword ACOS/CTR/CVR + SCALE/PAUSE/REWRITE calls |
 | `optimize_keywords` | search-term CSV + current copy | backend-term candidates + negative-keyword candidates |
 | `ops_report` | sales CSV + ad CSV | Markdown operations report with action plan |
+| `ingest_amazon_ads` | raw Sponsored Products search-term export | normalized ad CSV (currency/thousands/% handled) |
+| `ingest_amazon_sales` | raw Business Report by-SKU export | normalized sales CSV |
+| `generate_copy` | fact-card JSON | LLM listing copy, validated — invented specs are rejected |
+| `interpret_report` | operations report Markdown | LLM interpretation: top findings + next action |
 
 ## Repository layout
 
 ```
-src/            business logic (scoring, listing, image_qc, acos, keywords, report) + MCP server
+src/            business logic (scoring, listing, image_qc, acos, keywords, report, ingest, llm_copy) + MCP server
 data/           SAMPLE data for demo/tests (clearly not real store data)
-tests/          9 pytest tests, incl. regression tests for real failure modes
+tests/          14 pytest tests, incl. regression tests for real failure modes
 docs/           architecture + integration map
 run_demo.py     end-to-end demo
 Dockerfile      containerized demo/tests
