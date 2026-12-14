@@ -112,3 +112,10 @@ if __name__ == "__main__":
     # it would never register. (Regression: ingest/LLM tools once sat below
     # this block and were unreachable when the server was run directly.)
     mcp.run()
+
+import agent as agent_mod
+
+@mcp.tool()
+def run_agent(request: str) -> dict:
+    """Run the orchestrated agent layer: intent detection -> plan -> tools -> validation."""
+    return agent_mod.run(request)

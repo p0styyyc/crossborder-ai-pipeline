@@ -1,4 +1,27 @@
-# CrossBorder AI Pipeline
+# CrossBorder AI Pipeline — AI Operations Intelligence Platform
+
+A Forward-Deployed-Engineer-style deployment: an agent-orchestrated AI
+platform built into a live cross-border e-commerce operation (the builder's
+own Amazon UK store — operator and deployer are the same person, stated
+plainly). It turns manual, experience-driven workflows into auditable AI
+workflows: intent detection → role-agent planning → MCP tool execution →
+validation gates → traced responses.
+
+**FDE documents**: [Customer Discovery](docs/CUSTOMER_DISCOVERY.md) ·
+[Technical Proposal](docs/TECHNICAL_PROPOSAL.md) ·
+[Reliability Design](docs/RELIABILITY.md)
+
+## Agent layer
+
+Four role agents orchestrate 13 MCP tools: **ProductResearchAgent**
+(screening, case knowledge), **ListingAgent** (flat-file generation, LLM
+copy, image QC), **AdvertisingAgent** (ACOS analysis, keyword
+optimization), **ReportingAgent** (ops reports, LLM interpretation).
+Spend-affecting outputs are flagged for human confirmation; unknown
+intents refuse instead of improvising; every run returns an execution
+trace. Try: `python src/agent.py`.
+
+## Pipeline (9 stages)
 
 An end-to-end AI operations pipeline for cross-border e-commerce (Amazon UK focus): product screening → listing production → advertising analysis → keyword optimization → store operations reporting. Every stage is exposed as an MCP tool, so any MCP-compatible AI client (Claude, Cursor, agent frameworks) can drive the whole workflow.
 
