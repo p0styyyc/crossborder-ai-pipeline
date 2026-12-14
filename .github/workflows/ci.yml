@@ -11,3 +11,9 @@ jobs:
       - run: pip install -r requirements.txt pytest
       - run: python -m pytest tests/ -q
       - run: python run_demo.py
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t crossborder-ai-pipeline .
+      - run: docker run --rm crossborder-ai-pipeline python run_demo.py

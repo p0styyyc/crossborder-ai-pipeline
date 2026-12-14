@@ -24,6 +24,13 @@ AI 生成图    ──► ③ 主图质检 image_qc.py     四角像素实测 =2
 4. **Screening ranks, it does not prophesy.** Product scoring narrows 100 candidates to a shortlist; it does not claim to predict bestsellers. Weights are documented and meant to be calibrated against real sales outcomes.
 5. **Integrate, don't reinvent.** MCP transport, image generation, browser automation and platform APIs come from mature open-source projects (see INTEGRATIONS.md); this repo owns the business logic and the glue.
 
+## Demo
+
+![demo](docs/demo.png)
+
+Full walkthrough: [docs/DEMO.md](docs/DEMO.md). The Docker image build and the
+demo run are verified in CI on every push.
+
 ## Quick start
 
 ```bash

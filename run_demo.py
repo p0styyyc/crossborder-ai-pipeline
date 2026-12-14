@@ -5,7 +5,7 @@ keyword optimization -> ops report, and writes outputs to output/.
 """
 import json, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
-import scoring, acos, listing, keywords, report as report_mod
+import scoring, acos, listing, keywords, ingest, llm_copy, report as report_mod
 
 BASE = os.path.dirname(__file__)
 D = lambda p: os.path.join(BASE, "data", p)
@@ -40,3 +40,18 @@ print("\n== 5. Store operations report ==")
 md = report_mod.build_report(D("sales_report.csv"), D("ad_report.csv"))
 open(O("ops_report.md"), "w", encoding="utf-8").write(md)
 print(md)
+
+print("\n== 6. Real-export ingestion (Amazon report formats) ==")
+ads_real = ingest.ingest_search_term_report(D("real/search_term_report_sample.csv"))
+ingest.write_csv(ads_real, O("ads_normalized.csv"))
+print(f"  search-term export -> {len(ads_real)} normalized rows (currency/commas handled)")
+sales_real = ingest.ingest_business_report(D("real/business_report_sample.csv"))
+ingest.write_csv(sales_real, O("sales_normalized.csv"))
+print(f"  business report -> {len(sales_real)} normalized rows")
+
+print("\n== 7. LLM copy generation (fact-card disciplined) ==")
+copy_out = llm_copy.generate_copy(card)
+print(f"  title ({len(copy_out['title'])}/75): {copy_out['title']}")
+print(f"  source: {copy_out['source']}")
+print("\n== 8. LLM report interpretation ==")
+print(" ", llm_copy.interpret_report(md)[:220])

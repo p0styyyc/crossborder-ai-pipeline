@@ -64,3 +64,31 @@ def check_main_image(image_path: str) -> dict:
 
 if __name__ == "__main__":
     mcp.run()
+
+import ingest, llm_copy
+
+@mcp.tool()
+def ingest_amazon_ads(raw_csv: str, out_csv: str = "output/ads_normalized.csv") -> dict:
+    """Normalize a real Sponsored Products search-term export into pipeline schema."""
+    rows = ingest.ingest_search_term_report(raw_csv)
+    ingest.write_csv(rows, out_csv)
+    return {"rows": len(rows), "path": out_csv}
+
+@mcp.tool()
+def ingest_amazon_sales(raw_csv: str, out_csv: str = "output/sales_normalized.csv") -> dict:
+    """Normalize a real Business Reports by-SKU export into pipeline schema."""
+    rows = ingest.ingest_business_report(raw_csv)
+    ingest.write_csv(rows, out_csv)
+    return {"rows": len(rows), "path": out_csv}
+
+@mcp.tool()
+def generate_copy(fact_card_path: str) -> dict:
+    """LLM-generate listing title/highlights from a fact card (limits + no-invention enforced)."""
+    import json
+    card = json.load(open(fact_card_path, encoding="utf-8"))
+    return llm_copy.generate_copy(card)
+
+@mcp.tool()
+def interpret_report(report_markdown: str) -> str:
+    """LLM-interpret an ops report: top findings + single most important next action."""
+    return llm_copy.interpret_report(report_markdown)
