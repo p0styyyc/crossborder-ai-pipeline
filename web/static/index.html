@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CrossBorder AI Operations Platform — Web Console</title>
+<style>
+  :root {
+    --ink: #16181d; --muted: #5b6068; --line: #e3e6eb; --bg: #f6f7f9;
+    --accent: #9b2c2c; --accent-soft: #f7f0ec; --ok: #157347; --ok-bg: #e7f4ec;
+    --warn: #92580a; --warn-bg: #fdf3e0; --bad: #b3261e; --bad-bg: #fdecea;
+    --card: #ffffff; --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+         background: var(--bg); color: var(--ink); font-size: 14.5px; line-height: 1.55; }
+  header { background: var(--card); border-bottom: 2.5px solid var(--accent); padding: 18px 28px 14px; }
+  header h1 { margin: 0; font-size: 21px; letter-spacing: .3px; }
+  header h1 .en { color: var(--accent); }
+  header .sub { color: var(--muted); font-size: 13px; margin-top: 3px; }
+  .badges { margin-top: 9px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge { font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; background: #fff; }
+  .badge b { color: var(--accent); }
+  main { max-width: 1180px; margin: 0 auto; padding: 20px 22px 30px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+          padding: 16px 18px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 4px; font-size: 15.5px; }
+  .card h2 .tag { font-size: 11.5px; color: var(--accent); font-weight: 700; letter-spacing: 1px; margin-right: 7px; }
+  .card .hint { color: var(--muted); font-size: 12.5px; margin-bottom: 10px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  input[type="text"] { flex: 1; min-width: 220px; padding: 9px 12px; border: 1px solid var(--line);
+                       border-radius: 8px; font-size: 14px; }
+  button { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 9px 18px;
+           font-size: 14px; cursor: pointer; font-weight: 600; }
+  button:hover { filter: brightness(1.08); }
+  .chip { background: var(--accent-soft); border: 1px solid #ead9cf; color: #6d3a2a; border-radius: 999px;
+          padding: 4px 12px; font-size: 12.5px; cursor: pointer; }
+  .chip:hover { background: #f1e2d8; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 10px; }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .pill.bad { background: var(--bad-bg); color: var(--bad); }
+  .pill.grey { background: #eef0f3; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  .trace { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 8px 0; font-size: 12.5px; }
+  .trace .step { background: #eef0f3; border-radius: 6px; padding: 2px 9px; font-family: ui-monospace, monospace; }
+  .trace .arrow { color: var(--muted); }
+  pre { background: #f8f9fb; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
+        overflow-x: auto; font-size: 12.5px; white-space: pre-wrap; word-break: break-word; }
+  .meter { height: 7px; background: #eceef2; border-radius: 99px; overflow: hidden; margin: 3px 0 8px; }
+  .meter > div { height: 100%; background: var(--accent); }
+  .meter-label { font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; }
+  .corners { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 340px; margin-top: 8px; }
+  .corner { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; }
+  .corner b { display: block; font-size: 13px; }
+  .corner.pass { background: var(--ok-bg); border-color: #bfe3cd; }
+  .corner.fail { background: var(--bad-bg); border-color: #f3c2bf; }
+  .cite { font-size: 12px; color: var(--muted); }
+  footer { max-width: 1180px; margin: 0 auto; padding: 0 22px 26px; color: var(--muted); font-size: 12.5px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="en">CrossBorder AI Operations Platform</span> · Web Console</h1>
+  <div class="sub">部署现场：自有 Amazon UK 业务（运营者与部署者为同一人）· 意图识别 → 角色 Agent → MCP 工具 → 校验门 → 带轨迹响应</div>
+  <div class="badges">
+    <span class="badge"><b>9</b> stages</span>
+    <span class="badge"><b>13</b> MCP tools</span>
+    <span class="badge"><b>4</b> role agents</span>
+    <span class="badge">数据：bundled <b>sample data</b></span>
+    <span class="badge">花费动作：<b>人工确认</b></span>
+  </div>
+</header>
+
+<main>
+  <!-- Agent console -->
+  <section class="card">
+    <h2><span class="tag">AGENT</span>编排层控制台</h2>
+    <div class="hint">输入一句运营请求，看意图路由、执行计划、校验门与结果。未知意图会被拒绝并列出能力，不即兴发挥。</div>
+    <div class="row">
+      <input type="text" id="agent-input" placeholder="例如：帮我分析广告 ACOS" value="帮我分析广告 ACOS">
+      <button id="agent-run">运行</button>
+    </div>
+    <div class="row" style="margin-top:9px" id="agent-chips"></div>
+    <div id="agent-out" style="margin-top:12px"></div>
+  </section>
+
+  <div class="grid">
+    <!-- Screening -->
+    <section class="card">
+      <h2><span class="tag">STAGE 1</span>选品筛选</h2>
+      <div class="hint">五维打分 → PURSUE / WATCH / PASS。打分与短名单，不承诺爆款预测。</div>
+      <div id="screening-out">加载中…</div>
+    </section>
+
+    <!-- Ads -->
+    <section class="card">
+      <h2><span class="tag">STAGE 4</span>广告分析</h2>
+      <div class="hint">ACOS / CTR / CVR → 行动建议。预算类动作只出建议，人工确认后执行。</div>
+      <div id="ads-out">加载中…</div>
+    </section>
+
+    <!-- Listing -->
+    <section class="card">
+      <h2><span class="tag">STAGE 2</span>Listing 生成</h2>
+      <div class="hint">平台限制在代码里强制校验：标题 ≤75 字符 / Highlights ≤125 / 后端词 ≤249 字节，未知规格留空不编造。</div>
+      <div id="listing-out">加载中…</div>
+    </section>
+
+    <!-- Image QC -->
+    <section class="card">
+      <h2><span class="tag">STAGE 3</span>主图质检</h2>
+      <div class="hint">上传一张主图，四角像素实测必须恰好 255 纯白（247–254 的近白直接拒）。机器门只管可测的一半，AI 图与实物的一致性仍需人工核对。</div>
+      <div class="row">
+        <input type="file" id="qc-file" accept="image/*">
+        <button id="qc-run">检测</button>
+      </div>
+      <div id="qc-out" style="margin-top:10px"></div>
+    </section>
+
+    <!-- RAG -->
+    <section class="card">
+      <h2><span class="tag">STAGE 9</span>SOP 知识库问答</h2>
+      <div class="hint">回答强制引用来源，无证据拒答。评估集 hit@3 见右上角徽标。</div>
+      <div class="row">
+        <input type="text" id="rag-input" placeholder="例如：主图背景 249 可以吗？" value="主图背景 249 可以吗？">
+        <button id="rag-run">提问</button>
+      </div>
+      <div id="rag-out" style="margin-top:10px"></div>
+    </section>
+
+    <!-- Report -->
+    <section class="card">
+      <h2><span class="tag">STAGE 6</span>运营报告</h2>
+      <div class="hint">销售+广告合并分析，数字由代码计算，LLM 只负责措辞不编造。</div>
+      <div id="report-out">加载中…</div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  Honest scope：本页数据为仓库自带 sample data；Listing 生产环节已在真实产品上验证（8 色 × 5 码 = 40 SKU）。
+  广告与选品环节以格式忠实的示例报表验证真实导出文件的接入路径（真实导出放进 <code>data/real/</code> 即可运行）。
+  花费类输出带 REQUIRES_HUMAN_CONFIRMATION 标记，AI 图片保留人工核对检查点。
+</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function getJSON(url) { const r = await fetch(url); if (!r.ok) throw new Error(url + " " + r.status); return r.json(); }
+async function postJSON(url, body) {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error(url + " " + r.status); return r.json();
+}
+function verdictPill(v) {
+  const cls = v === "PURSUE" || v === "SCALE" ? "ok" : v === "PASS" || v === "PAUSE" ? "bad" : "warn";
+  return `<span class="pill ${cls}">${esc(v)}</span>`;
+}
+
+/* ---------- Agent console ---------- */
+const PRESETS = ["帮我分析广告 ACOS", "生成运营报告", "帮我选品", "生成上架表格", "优化关键词", "帮我写一首诗"];
+$("agent-chips").innerHTML = PRESETS.map(p => `<span class="chip" data-q="${esc(p)}">${esc(p)}</span>`).join("");
+document.querySelectorAll("#agent-chips .chip").forEach(c => c.onclick = () => { $("agent-input").value = c.dataset.q; runAgent(); });
+
+function renderAgentResult(out) {
+  const box = $("agent-out");
+  if (out.status === "refused") {
+    box.innerHTML = `<span class="pill bad">REFUSED</span>
+      <p style="margin:8px 0 4px">${esc(out.reason)}</p>
+      <div class="cite">已知能力：${out.capabilities.map(esc).join(" · ")}</div>`;
+    return;
+  }
+  const t = out.trace, v = out.validation || {};
+  const flag = v.flag ? ` <span class="pill warn">${esc(v.flag)}</span>` : "";
+  let resultHtml = "";
+  const r = out.result;
+  if (t.intent === "screen_products" && Array.isArray(r)) {
+    resultHtml = `<table><tr><th>产品</th><th>分数</th><th>结论</th></tr>` +
+      r.map(x => `<tr><td>${esc(x.product)}</td><td>${esc(x.score)}</td><td>${verdictPill(x.verdict)}</td></tr>`).join("") + `</table>`;
+  } else if (t.intent === "analyze_ads") {
+    resultHtml = `<p>${esc(r.summary)}</p><table><tr><th>关键词</th><th>行动</th></tr>` +
+      Object.entries(r.actions).map(([k, a]) => `<tr><td>${esc(k)}</td><td>${verdictPill(a)}</td></tr>`).join("") + `</table>`;
+  } else if (t.intent === "ops_report") {
+    resultHtml = `<pre>${esc(r.report)}</pre><p>${esc(r.interpretation)}</p>`;
+  } else {
+    resultHtml = `<pre>${esc(JSON.stringify(r, null, 2))}</pre>`;
+  }
+  box.innerHTML = `
+    <span class="pill ok">OK</span>${flag}
+    <div class="trace"><span class="step">${esc(t.intent)}</span><span class="arrow">→</span>
+      <span class="step">${esc(t.agent)}</span><span class="arrow">→</span>
+      ${t.plan.map(s => `<span class="step">${esc(s)}</span>`).join('<span class="arrow">→</span>')}</div>
+    <div class="cite">校验门：${esc(v.rule || "")} · passed=${esc(v.passed)}</div>
+    <div style="margin-top:8px">${resultHtml}</div>`;
+}
+async function runAgent() {
+  $("agent-out").innerHTML = "运行中…";
+  try { renderAgentResult(await postJSON("/api/agent/run", { request: $("agent-input").value })); }
+  catch (e) { $("agent-out").innerHTML = `<span class="pill bad">ERROR</span> ${esc(e.message)}`; }
+}
+$("agent-run").onclick = runAgent;
+$("agent-input").addEventListener("keydown", (e) => { if (e.key === "Enter") runAgent(); });
+
+/* ---------- Panels ---------- */
+getJSON("/api/screening").then(d => {
+  $("screening-out").innerHTML = `<table><tr><th>产品</th><th>分数</th><th>毛利%</th><th>结论</th></tr>` +
+    d.rows.map(x => `<tr><td>${esc(x.product)}</td><td>${esc(x.score)}</td><td>${esc(x.margin_pct)}</td><td>${verdictPill(x.verdict)}</td></tr>`).join("") + `</table>`;
+}).catch(e => $("screening-out").textContent = e.message);
+
+getJSON("/api/ads").then(d => {
+  $("ads-out").innerHTML = `<p style="margin:0 0 8px">${esc(d.summary)}</p>
+    <table><tr><th>关键词</th><th>ACOS%</th><th>CTR%</th><th>CVR%</th><th>行动</th></tr>` +
+    d.rows.map(x => `<tr><td>${esc(x.keyword)}</td><td>${esc(x.acos)}</td><td>${esc(x.ctr)}</td><td>${esc(x.cvr)}</td><td>${verdictPill(x.action)}</td></tr>`).join("") + `</table>`;
+}).catch(e => $("ads-out").textContent = e.message);
+
+getJSON("/api/listing").then(d => {
+  const meter = (label, val, limit, unit) => `
+    <div class="meter-label"><span>${label}</span><span>${val} / ${limit} ${unit}</span></div>
+    <div class="meter"><div style="width:${Math.min(100, val / limit * 100)}%"></div></div>`;
+  $("listing-out").innerHTML = `
+    <p style="margin:0 0 6px"><b>${esc(d.title)}</b></p>
+    ${meter("标题", d.title_len, d.title_limit, "字符")}
+    ${meter("Highlights", d.highlights_len, d.highlights_limit, "字符")}
+    ${meter("后端词", d.backend_bytes, d.backend_limit, "字节")}
+    <p>生成 <b>${d.sku_rows}</b> 行 SKU 变体表（前 ${d.sample_rows.length} 行示例）：</p>
+    <pre>${esc(JSON.stringify(d.sample_rows, null, 2))}</pre>`;
+}).catch(e => $("listing-out").textContent = e.message);
+
+$("qc-run").onclick = async () => {
+  const f = $("qc-file").files[0];
+  if (!f) { $("qc-out").innerHTML = `<span class="pill warn">先选一张图</span>`; return; }
+  const fd = new FormData(); fd.append("file", f);
+  $("qc-out").textContent = "检测中…";
+  try {
+    const r = await fetch("/api/image-qc", { method: "POST", body: fd });
+    const d = await r.json();
+    const names = { top_left: "左上", top_right: "右上", bottom_left: "左下", bottom_right: "右下" };
+    $("qc-out").innerHTML = `
+      <span class="pill ${d.pass ? "ok" : "bad"}">${d.pass ? "PASS" : "FAIL"}</span>
+      <span class="pill grey">${d.size[0]}×${d.size[1]}${d.square ? " · 方形" : " · 非方形"}</span>
+      <div class="corners">${Object.entries(d.corners).map(([k, v]) =>
+        `<div class="corner ${v.every(x => x === 255) ? "pass" : "fail"}"><b>${names[k]}</b>RGB ${v.join(", ")}</div>`).join("")}</div>
+      <p class="cite" style="margin-top:8px">规格：四角恰好 255 纯白 + 方形。近白（247–254）肉眼看不出，实测直接拒。</p>`;
+  } catch (e) { $("qc-out").innerHTML = `<span class="pill bad">ERROR</span> ${esc(e.message)}`; }
+};
+
+async function askRag() {
+  $("rag-out").textContent = "检索中…";
+  try {
+    const d = await postJSON("/api/rag/ask", { question: $("rag-input").value });
+    const cites = d.citations.length
+      ? d.citations.map(c => `[${esc(c.source)}#${esc(c.chunk_id)} · ${esc(c.score)}]`).join(" ")
+      : "无引用（拒答）";
+    $("rag-out").innerHTML = `<p style="margin:0 0 6px">${esc(d.answer)}</p>
+      <div class="cite">来源：${cites} · ${esc(d.source)}</div>`;
+  } catch (e) { $("rag-out").innerHTML = `<span class="pill bad">ERROR</span> ${esc(e.message)}`; }
+}
+$("rag-run").onclick = askRag;
+$("rag-input").addEventListener("keydown", (e) => { if (e.key === "Enter") askRag(); });
+getJSON("/api/rag/eval").then(d => {
+  const h = document.querySelectorAll(".card h2")[4];
+  h.innerHTML += ` <span class="pill ok">hit@${d.k} = ${d.hit_at_k}（${d.cases} 例）</span>`;
+}).catch(() => {});
+
+getJSON("/api/report").then(d => {
+  $("report-out").innerHTML = `<pre>${esc(d.markdown)}</pre>`;
+}).catch(e => $("report-out").textContent = e.message);
+
+runAgent();
+</script>
+</body>
+</html>

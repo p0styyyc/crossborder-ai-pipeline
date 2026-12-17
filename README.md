@@ -57,13 +57,27 @@ AI 生成图    ──► ③ 主图质检 image_qc.py     四角像素实测 =2
 Full walkthrough: [docs/DEMO.md](docs/DEMO.md). The Docker image build and the
 demo run are verified in CI on every push.
 
+## Web console
+
+A FastAPI + vanilla-JS dashboard over the same modules the MCP tools call —
+no business logic in the web layer. The agent console shows intent routing,
+the role-agent plan, the validation gate and the traced result (unknown
+intents refuse with a capability list); panels cover screening, ad actions,
+listing limit meters, main-image QC by upload (four corner pixels measured
+against the 255 spec) and cited RAG answers with the eval score.
+
+```bash
+uvicorn web.app:app --reload   # http://127.0.0.1:8000
+```
+
 ## Quick start
 
 ```bash
 pip install -r requirements.txt
 python run_demo.py          # full chain on sample data, writes output/
-python -m pytest tests/ -q  # 24 tests
+python -m pytest tests/ -q  # 35 tests
 python src/mcp_server.py    # serve the 13 tools over MCP (FastMCP)
+uvicorn web.app:app         # web console on http://127.0.0.1:8000
 ```
 
 Docker:
@@ -96,8 +110,9 @@ docker run --rm crossborder-ai-pipeline pytest -q  # runs the tests
 
 ```
 src/            business logic (scoring, listing, image_qc, acos, keywords, report, ingest, llm_copy, rag) + agent orchestration (agent.py) + MCP server
+web/            FastAPI web console (app.py + static dashboard), thin layer over src/
 data/           SAMPLE data for demo/tests (clearly not real store data)
-tests/          24 pytest tests, incl. regression tests for real failure modes
+tests/          35 pytest tests, incl. regression tests for real failure modes and web-console tests
 docs/           architecture + integration map
 run_demo.py     end-to-end demo
 Dockerfile      containerized demo/tests
